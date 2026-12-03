@@ -121,5 +121,12 @@ export const weddingLayout = {
   ],
 }
 
+/** Setelah lorong: meja penerima tamu di kanan (+X), panggung band di kiri (-X) */
+export const entertainment = {
+  desk: { x: 4.35, z: 8.4, w: 2.4, d: 0.72, h: 0.96 }, // w sepanjang Z, menghadap -X (ke karpet)
+  board: { x: 5.83, z: 8.4, y: 2.8, w: 2.7, h: 2.1 }, // papan ucapan di sekat timur
+  band: { x: -4.15, z: 8.4, w: 3.0, d: 4.0, h: 0.38 }, // w sepanjang X, menghadap +X
+}
+
 /** Titik mulai. yaw 0 = menghadap utara (-Z) */
 export const spawn = { x: 0, z: 25.6, yaw: 0 }

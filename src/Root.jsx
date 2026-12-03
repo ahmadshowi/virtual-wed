@@ -1,6 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import InvitationPage from './components/ui/InvitationPage'
 import { store } from './store'
+import { resolveGuest } from './lib/guests'
+
+resolveGuest()
 
 // Ruang 3D (Three.js, model, tekstur) baru diunduh saat tamu memilih menjelajah
 const App = lazy(() => import('./App'))
@@ -22,7 +25,7 @@ export default function Root() {
   useEffect(() => {
     if (mode !== 'invite') return
     document.exitPointerLock?.()
-    store.set((s) => ({ phase: s.coreReady ? 'menu' : 'loading', guide: null, infoOpen: false, settingsOpen: false, openPhotoId: null, booth: false, seated: false }))
+    store.set((s) => ({ phase: s.coreReady ? 'menu' : 'loading', guide: null, infoOpen: false, rsvpOpen: false, settingsOpen: false, openPhotoId: null, booth: false, seated: false }))
   }, [mode])
 
   const explore = () => {

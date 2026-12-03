@@ -1,12 +1,12 @@
 import { store } from '../store'
-import { weddingLayout, corridorPanels } from '../data/museumLayout'
+import { weddingLayout, entertainment } from '../data/museumLayout'
 import { exhibition } from '../data/exhibition'
 import { wedding } from '../data/wedding'
 
 /** Objek yang bisa dipakai tamu (jaraknya dicek Player tiap 0.12 detik) */
 export const interactables = [
   { id: 'couple', x: weddingLayout.stage.x, z: weddingLayout.photoSpot.z, reach: weddingLayout.photoSpot.reach },
-  ...corridorPanels.map((p) => ({ id: `papan-${p.id}`, x: 0, z: p.z + 2.6, reach: 1.5, title: p.title })),
+  { id: 'bukutamu', x: entertainment.desk.x - 1.05, z: entertainment.desk.z, reach: 1.5 },
 ]
 const byId = Object.fromEntries(interactables.map((it) => [it.id, it]))
 
@@ -14,16 +14,17 @@ const byId = Object.fromEntries(interactables.map((it) => [it.id, it]))
 export function promptFor(id) {
   if (!id) return null
   if (id === 'couple') return { action: 'Foto bareng', title: coupleNames }
-  return { action: 'Baca lengkap', title: byId[id]?.title ?? '' }
+  if (id === 'bukutamu') return { action: 'Isi buku tamu', title: 'Penerima tamu' }
+  return null
 }
 
 let greetIndex = 0
 export const coupleNames = exhibition.people.map((p) => p.name).join(' & ')
 
 export function interact(id) {
-  if (id.startsWith('papan-')) {
+  if (id === 'bukutamu') {
     document.exitPointerLock?.()
-    store.set({ infoOpen: true })
+    store.set({ rsvpOpen: true, guide: null })
     return
   }
   if (id !== 'couple') return

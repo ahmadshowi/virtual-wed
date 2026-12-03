@@ -1,7 +1,8 @@
 import { exhibition } from '../../data/exhibition'
 import { photos } from '../../data/photos'
 import { wedding, longDate, timeRange, daysLeft, calendarFile } from '../../data/wedding'
-import { useStore } from '../../store'
+import { store, useStore } from '../../store'
+import { hasGuestbook } from '../../lib/guests'
 
 export const coupleNames = exhibition.people.map((p) => p.name).join(' & ')
 export const gallery = wedding.gallery.map((id) => photos.find((p) => p.id === id)).filter(Boolean)
@@ -17,7 +18,7 @@ export function saveCalendar() {
 
 /** Tautan konfirmasi WhatsApp, kosong bila nomornya belum diisi */
 export const rsvpUrl = (guest) =>
-  wedding.rsvp.whatsapp && `https://wa.me/${wedding.rsvp.whatsapp}?text=${encodeURIComponent(`Halo, saya ${guest}. Saya mengonfirmasi kehadiran di pernikahan ${coupleNames}.`)}`
+  !hasGuestbook && wedding.rsvp.whatsapp && `https://wa.me/${wedding.rsvp.whatsapp}?text=${encodeURIComponent(`Halo, saya ${guest}. Saya mengonfirmasi kehadiran di pernikahan ${coupleNames}.`)}`
 
 /** Isi undangan untuk lembar di dalam ruang 3D */
 export default function InvitationContent() {
@@ -66,12 +67,16 @@ export default function InvitationContent() {
       <section className="inv__notes">
         {left > 0 && <p className="inv__left">{left} hari lagi</p>}
         <p>Busana: {wedding.dresscode}</p>
-        {whatsapp && <p>Mohon konfirmasi sebelum {longDate(deadline)}.</p>}
+        {(whatsapp || hasGuestbook) && <p>Mohon konfirmasi sebelum {longDate(deadline)}.</p>}
         <div className="inv__actions">
           <button className="inv-btn inv-btn--main" onClick={saveCalendar}>
             Simpan ke kalender
           </button>
-          {whatsapp && (
+          {hasGuestbook ? (
+            <button className="inv-btn" onClick={() => store.set({ infoOpen: false, rsvpOpen: true })}>
+              Isi buku tamu
+            </button>
+          ) : whatsapp && (
             <a className="inv-btn" href={rsvpUrl(guest)} target="_blank" rel="noreferrer">
               Konfirmasi lewat WhatsApp
             </a>

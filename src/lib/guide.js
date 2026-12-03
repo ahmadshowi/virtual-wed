@@ -1,5 +1,5 @@
 import { store } from '../store'
-import { corridorPanels, weddingLayout } from '../data/museumLayout'
+import { corridorPanels, weddingLayout, entertainment } from '../data/museumLayout'
 
 /** Mode dipandu: tamu diantar berhenti di tiap panel lorong, lalu ke mempelai */
 export const stops = [
@@ -8,9 +8,13 @@ export const stops = [
     z: p.z + 3.1,
     title: p.title,
     lines: p.lines,
-    // Kamera agak jauh di depan tulisan lampu agar terbaca utuh
-    focus: { pos: [0, 1.45, p.z + 4.3], look: [0, 2.15, p.z] },
   })),
+  {
+    x: 0.9,
+    z: entertainment.desk.z,
+    title: 'Buku tamu & hiburan',
+    lines: ['Di kanan, meja penerima tamu: konfirmasi kehadiran dan tulis ucapan. Ucapan terbaru tampil di papan.', 'Di kiri, panggung hiburan.'],
+  },
   { x: 0, z: weddingLayout.photoSpot.z + 1.2, title: 'Pelaminan', lines: ['Maju sedikit untuk menyapa dan berfoto bersama mempelai.', 'Ruang kiri berisi foto perjalanan, ruang kanan tempat resepsi.'] },
 ]
 

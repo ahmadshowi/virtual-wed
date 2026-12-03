@@ -26,7 +26,7 @@ export function Toast() {
 /** Keterangan di tiap perhentian mode dipandu */
 export function GuideCaption() {
   const guide = useStore((s) => s.guide)
-  const hidden = useStore((s) => s.infoOpen || s.settingsOpen || !!s.openPhotoId || s.booth)
+  const hidden = useStore((s) => s.infoOpen || s.rsvpOpen || s.settingsOpen || !!s.openPhotoId || s.booth)
   if (!guide || hidden) return null
   const stop = stops[guide.i]
   const last = guide.i === stops.length - 1

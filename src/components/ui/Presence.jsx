@@ -16,10 +16,12 @@ export default function Presence({ scroller }) {
   const [shown, setShown] = useState(null)
   const layer = useRef()
 
+  const ready = useStore((s) => s.guestReady)
   useEffect(() => {
+    if (!ready) return // tunggu nama tamu dari Supabase
     connect('invite')
     return disconnect
-  }, [])
+  }, [ready])
 
   useEffect(() => {
     if (!notice) return

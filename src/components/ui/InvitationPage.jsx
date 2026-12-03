@@ -6,6 +6,8 @@ import { wedding, longDate, timeRange, daysLeft } from '../../data/wedding'
 import { preloadMusic, playMusic, setMusicEnabled } from '../../lib/music'
 import { TOTAL, FIRST, dateOf, describe, indexOf, number } from '../../lib/days'
 import { coupleNames, gallery, saveCalendar, rsvpUrl } from './InvitationContent'
+import { RsvpForm, Wishes } from './Guestbook'
+import { hasGuestbook } from '../../lib/guests'
 import DayDots from './DayDots'
 import Presence from './Presence'
 import Kinetic from './Kinetic'
@@ -164,11 +166,16 @@ export default function InvitationPage({ opened, onOpen, onExplore }) {
             <div className="days__text">
               <Kinetic>{left > 0 ? `${number(left)} hari lagi` : 'Harinya sudah tiba'}</Kinetic>
               <p>Busana: {wedding.dresscode}</p>
-              {rsvpUrl(guest) && <p>Mohon konfirmasi sebelum {longDate(wedding.rsvp.deadline)}.</p>}
+              {(rsvpUrl(guest) || hasGuestbook) && <p>Mohon konfirmasi sebelum {longDate(wedding.rsvp.deadline)}.</p>}
               <div className="days__actions">
                 <button className="days__btn days__btn--main" onClick={saveCalendar}>
                   Simpan ke kalender
                 </button>
+                {hasGuestbook && (
+                  <button className="days__btn" onClick={() => document.getElementById('buku-tamu')?.scrollIntoView({ behavior: 'smooth' })}>
+                    Konfirmasi hadir
+                  </button>
+                )}
                 {rsvpUrl(guest) && (
                   <a className="days__btn" href={rsvpUrl(guest)} target="_blank" rel="noreferrer">
                     Konfirmasi hadir
@@ -177,6 +184,19 @@ export default function InvitationPage({ opened, onOpen, onExplore }) {
               </div>
             </div>
           </section>
+
+          {hasGuestbook && (
+            <section className="days__book" id="buku-tamu">
+              <div className="days__book-form">
+                <Kinetic>Buku tamu</Kinetic>
+                <RsvpForm />
+              </div>
+              <div className="days__book-list">
+                <h3>Ucapan &amp; doa</h3>
+                <Wishes />
+              </div>
+            </section>
+          )}
 
           {dotted.map((p) => (
             <section data-scene key={p.id} className="days__frame-wrap">

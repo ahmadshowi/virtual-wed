@@ -30,7 +30,8 @@ export default function HUD({ stageRef, onLeave }) {
   const nearbyPhoto = nearby ? byId[nearby] : null
   const infoOpen = useStore((s) => s.infoOpen)
   const guided = useStore((s) => !!s.guide)
-  const overlayOpen = modalOpen || settingsOpen || infoOpen
+  const rsvpOpen = useStore((s) => s.rsvpOpen)
+  const overlayOpen = modalOpen || settingsOpen || infoOpen || rsvpOpen
   const first = wedding.events[0]
 
   return (

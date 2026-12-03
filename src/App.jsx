@@ -8,6 +8,7 @@ import SettingsPanel from './components/ui/SettingsPanel'
 import FpsCounter from './components/ui/FpsCounter'
 import PhotoBooth from './components/ui/PhotoBooth'
 import { Toast, GuideCaption, InvitationSheet } from './components/ui/Overlays'
+import { GuestbookSheet } from './components/ui/Guestbook'
 import { store, useStore, canControl } from './store'
 import { installInput } from './lib/input'
 import { setAudioEnabled } from './lib/audio'
@@ -47,15 +48,16 @@ export default function App({ onLeave }) {
   }, [phase])
 
   // Masuk ruang multiplayer selama bermain; kembali ke tiket = keluar dari ruang
+  const guestReady = useStore((s) => s.guestReady)
   useEffect(() => {
-    if (phase !== 'playing') return
+    if (phase !== 'playing' || !guestReady) return // nama tamu dulu, baru masuk ruang
     connect()
     startVoice()
     return () => {
       stopVoice()
       disconnect()
     }
-  }, [phase])
+  }, [phase, guestReady])
 
   // Laptop layar sentuh: ikuti input yang terakhir dipakai (jari atau mouse)
   useEffect(() => {
@@ -89,6 +91,7 @@ export default function App({ onLeave }) {
         </>
       )}
       <InvitationSheet />
+      <GuestbookSheet />
       <PhotoModal stageRef={stageRef} />
       <SettingsPanel />
       {showFps && <FpsCounter />}

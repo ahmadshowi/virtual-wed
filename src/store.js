@@ -87,7 +87,11 @@ export const store = createStore({
   infoOpen: false, // lembar isi undangan
   roomCode: roomFromUrl(),
   /** Nama tamu hanya dari tautan undangan (?tamu=…), tidak bisa diubah di layar */
-  guestName: guestFromUrl() || 'Tamu',
+  // Dengan Supabase, nama ditentukan lib/guests.js dari kode tamu; tanpa itu langsung dari tautan
+  guestName: import.meta.env.VITE_SUPABASE_URL ? 'Tamu' : guestFromUrl() || 'Tamu',
+  guestSlug: null,
+  guestReady: !(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY),
+  rsvpOpen: false, // formulir konfirmasi & ucapan
   settings: loadSettings(),
 })
 
@@ -108,7 +112,7 @@ export function updateSettings(patch) {
 /** True bila pemain boleh bergerak (tidak ada modal / menu terbuka) */
 export function canControl() {
   const s = store.get()
-  return s.phase === 'playing' && !s.openPhotoId && !s.settingsOpen && !s.booth && !s.infoOpen
+  return s.phase === 'playing' && !s.openPhotoId && !s.settingsOpen && !s.booth && !s.infoOpen && !s.rsvpOpen
 }
 
 /** Minta karakter memutar emote (lihat lib/emotes.js) */

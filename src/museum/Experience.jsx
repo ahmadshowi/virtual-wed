@@ -8,7 +8,8 @@ import MuseumRoom from './MuseumRoom'
 import Furniture from './Furniture'
 import Player from '../components/character/Player'
 import Wedding from './Wedding'
-import Corridor from './Corridor'
+import Entertainment from './Entertainment'
+import Drapes from './Drapes'
 import RemotePlayers from '../components/multiplayer/RemotePlayers'
 import Gallery from '../components/gallery/Gallery'
 import BoothCapture from './BoothCapture'
@@ -24,7 +25,7 @@ export default function Experience() {
   const qualityName = useStore((s) => s.settings.quality)
   const coreReady = useStore((s) => s.coreReady)
   // Modal foto / lembar undangan menutupi scene → render hanya bila perlu
-  const modalOpen = useStore((s) => !!s.openPhotoId || s.infoOpen)
+  const modalOpen = useStore((s) => !!s.openPhotoId || s.infoOpen || s.rsvpOpen)
   const q = getQuality(qualityName)
 
   return (
@@ -53,7 +54,8 @@ export default function Experience() {
       {coreReady && (
         <Suspense fallback={null}>
           <Wedding />
-          <Corridor />
+          <Entertainment />
+          <Drapes />
           <RemotePlayers />
           <Gallery />
         </Suspense>

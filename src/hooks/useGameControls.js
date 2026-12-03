@@ -44,13 +44,13 @@ export function closePhoto(relockEl) {
 export function useGameControls(stageRef) {
   useEffect(() => {
     const onKey = (e) => {
-      if (e.repeat) return
+      if (e.repeat || e.target.matches?.('input, textarea')) return
       const s = store.get()
       if (s.phase !== 'playing') return
 
       if (e.code === 'KeyE' && !s.booth) {
         if (s.openPhotoId) closePhoto(stageRef.current)
-        else if (s.settingsOpen || s.infoOpen) return
+        else if (s.settingsOpen || s.infoOpen || s.rsvpOpen) return
         else if (s.nearbyThing) interact(s.nearbyThing)
         else if (!s.seated && s.nearbySeat) store.set({ seated: true })
         else if (s.nearbyPhotoId) openPhoto(s.nearbyPhotoId)
