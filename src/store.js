@@ -80,6 +80,8 @@ export const store = createStore({
   peers: [],
   netStatus: 'off', // 'off' | 'connecting' | 'online' | 'full'
   netToast: null,
+  micOn: false, // obrolan suara (lib/voice.js)
+  micError: null,
   spawnRequest: 0, // naik = kembali ke titik masuk
   guide: null, // mode dipandu: { i, arrived } (lib/guide.js)
   infoOpen: false, // lembar isi undangan

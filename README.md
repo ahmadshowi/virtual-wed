@@ -5,8 +5,7 @@ Satu titik untuk setiap hari bersama, dari `since` (exhibition.js) sampai hari p
 - `src/lib/dots.js`: mesin titik (pegas, aliran, gelombang, gravitasi, jejak) di WebGL tanpa pustaka
 - `src/lib/dotScenes.js`: bentuk titik dan warna tiap adegan
 - `src/hooks/useScrollFx.js`: kecepatan & progres gulir sebagai variabel CSS
-- `src/components/ui/Motion.jsx`, `Kinetic.jsx`: pita, odometer, teks acak, kartu 3D, bilah, tombol magnet
-- `src/components/ui/Console.jsx`: konsol di pojok kanan bawah (tombol `)
+- `src/components/ui/Motion.jsx`, `Kinetic.jsx`: odometer, teks acak, kartu 3D, bilah, tombol magnet
 - `coverPhoto`, `coverCrop`, dan `gallery` di `src/data/wedding.js` mengatur foto
 
 React 19, Vite 8, Three.js, React Three Fiber, dan server WebSocket Node kecil di `server/`.
@@ -56,6 +55,13 @@ Ruang tamu (bertemu tamu lain di undangan dan di ruang 3D) butuh server Node yan
 **Shared hosting (cPanel):** bisa bila ada menu **Setup Node.js App** (Node 20 ke atas) dan hosting mengizinkan WebSocket. Application root = folder proyek, startup file = `app.cjs`, lalu jalankan `npm ci` dan `npm run build` dari menu itu. Cek `https://domainmu/health` harus tertulis `ok`. Kalau tamu tetap tidak saling bertemu, hosting itu memblokir WebSocket: pasang tampilan di shared hosting (unggah isi `dist/`) dan servernya di Render, dengan `VITE_ROOMS_URL` diisi sebelum `npm run build`. Tanpa menu Node.js, shared hosting hanya bisa menyajikan tampilan.
 
 Server Render paket gratis tertidur saat sepi dan butuh beberapa puluh detik untuk bangun; cek harga dan batasnya di situs Render sebelum hari-H. Selama server belum tersambung, undangan tetap tampil normal, hanya tanpa tamu lain.
+
+## Ngobrol pakai suara
+
+Di ruang 3D ada tombol mikrofon (kanan bawah). Mikrofon mati secara bawaan; tamu menyalakannya sendiri dan browser meminta izin. Suara mengalir langsung antarperangkat (WebRTC, `src/lib/voice.js`), server ruang hanya meneruskan sinyal perkenalan. Suara terdengar dari arah karakternya dan makin pelan saat menjauh (hilang di atas 14 m); tiap tamu tersambung ke maksimal 8 tamu terdekat. Nama tamu yang sedang bicara berwarna jingga.
+
+- **Wajib HTTPS** (atau `localhost`); di `http://` biasa tombolnya menampilkan pesan.
+- Pencari jalur bawaan: STUN publik Google. Sebagian jaringan (data seluler, Wi-Fi kantor) butuh server relay TURN; isi `VITE_ICE_SERVERS` dengan daftar server ICE dalam format JSON, mis. `[{"urls":"turn:turn.contoh.com:3478","username":"…","credential":"…"}]`. Tanpa relay, tamu di jaringan seperti itu tetap bisa masuk tapi tidak terdengar.
 
 ## Belum ada
 

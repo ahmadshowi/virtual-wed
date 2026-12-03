@@ -10,7 +10,8 @@ const MAX_CONNECTIONS = 200
 const TICK_MS = 100
 const PING_MS = 20000
 const JOIN_TIMEOUT_MS = 5000
-const MAX_MSG_PER_SEC = 40
+const MAX_MSG_PER_SEC = 60 // termasuk sinyal suara (kandidat ICE datang beruntun)
+const MAX_SIGNAL = 14000 // panjang maksimum satu pesan sinyal suara (SDP)
 const PEOPLE = ['a', 'b', 'w'] // id di src/data/exhibition.js; 'w' = sedang membaca undangan
 
 const cleanRoom = (v) =>
@@ -33,7 +34,7 @@ function cleanState(s) {
 
 /** Pasang server WebSocket di path /ws pada server HTTP mana pun (produksi atau Vite) */
 export function attachRooms(httpServer) {
-  const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 })
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 16384 })
   const rooms = new Map() // kode → Map(id → pemain)
 
   httpServer.on('upgrade', (req, socket, head) => {
@@ -47,7 +48,7 @@ export function attachRooms(httpServer) {
   const broadcast = (room, msg, exceptId) => {
     for (const p of room.values()) if (p.id !== exceptId) send(p.ws, msg)
   }
-  const info = (p) => ({ id: p.id, name: p.name, person: p.person, look: p.look, s: p.s })
+  const info = (p) => ({ id: p.id, name: p.name, person: p.person, look: p.look, voice: p.voice, s: p.s })
 
   wss.on('connection', (ws) => {
     let me = null
@@ -82,7 +83,7 @@ export function attachRooms(httpServer) {
         if (existing && existing.size >= MAX_PLAYERS) return ws.close(4001, 'penuh')
         room = existing ?? new Map()
         rooms.set(code, room)
-        me = { id: randomUUID(), ws, name: cleanName(m.name), person: cleanPerson(m.person), s: null, dirty: false, look: cleanLook(m.look) }
+        me = { id: randomUUID(), ws, name: cleanName(m.name), person: cleanPerson(m.person), s: null, dirty: false, look: cleanLook(m.look), voice: false }
         clearTimeout(joinTimer)
         send(ws, { t: 'welcome', id: me.id, room: code, peers: [...room.values()].map(info) })
         broadcast(room, { t: 'join', peer: info(me) })
@@ -93,6 +94,14 @@ export function attachRooms(httpServer) {
           me.s = s
           me.dirty = true
         }
+      } else if (m.t === 'voice' && me) {
+        // Mikrofon dinyalakan / dimatikan
+        me.voice = m.on === true
+        broadcast(room, { t: 'voice', id: me.id, on: me.voice }, me.id)
+      } else if (m.t === 'rtc' && me) {
+        // Sinyal suara hanya diteruskan ke satu tamu di ruang yang sama, tidak disimpan
+        const to = typeof m.to === 'string' ? room.get(m.to) : null
+        if (to && to !== me && typeof m.d === 'string' && m.d.length <= MAX_SIGNAL) send(to.ws, { t: 'rtc', from: me.id, d: m.d })
       } else if (m.t === 'person' && me) {
         me.person = cleanPerson(m.person)
         me.look = cleanLook(m.look)

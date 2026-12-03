@@ -17,6 +17,14 @@ const socketUrl = () => (ROOMS_URL ? `${ROOMS_URL.replace(/^http/, 'ws')}/ws` : 
 /** id → { target: [x, z, facing, speed, duduk, emote], pos: Vector3 | null } */
 export const peerStates = new Map()
 
+/** Pesan sinyal suara diteruskan ke lib/voice.js */
+let rtcHandler = null
+export const onRtc = (fn) => (rtcHandler = fn)
+export const sendRtc = (to, d) => send({ t: 'rtc', to, d: JSON.stringify(d) })
+export const sendVoice = (on) => send({ t: 'voice', on })
+export const myId = () => me
+let me = null
+
 let ws = null
 let wanted = false
 let retry = 0
@@ -91,18 +99,19 @@ function send(msg) {
 function handle(m) {
   if (m.t === 'welcome') {
     retry = 0
+    me = m.id
     peerStates.clear()
     m.peers.forEach((p) => peerStates.set(p.id, { target: p.s, pos: null }))
-    store.set({ netStatus: 'online', peers: m.peers.map(({ id, name, person, look }) => ({ id, name, person, look })) })
+    store.set({ netStatus: 'online', peers: m.peers.map(({ id, name, person, look, voice }) => ({ id, name, person, look, voice })) })
     lastSent = ''
     clearInterval(sendTimer)
     // Interval, bukan useFrame: tetap terkirim saat modal foto menghentikan render 3D
     sendTimer = setInterval(sendState, SEND_MS)
     sendState()
   } else if (m.t === 'join') {
-    const { id, name, person, look, s } = m.peer
+    const { id, name, person, look, voice, s } = m.peer
     peerStates.set(id, { target: s, pos: null })
-    store.set((st) => ({ peers: [...st.peers, { id, name, person, look }] }))
+    store.set((st) => ({ peers: [...st.peers, { id, name, person, look, voice }] }))
     toast(person === 'w' ? `${name} sedang membuka undangan` : `${name} masuk ke ruang virtual`)
   } else if (m.t === 'leave') {
     const gone = store.get().peers.find((p) => p.id === m.id)
@@ -111,6 +120,14 @@ function handle(m) {
     if (gone) toast(gone.person === 'w' ? `${gone.name} menutup undangan` : `${gone.name} keluar`)
   } else if (m.t === 'person') {
     store.set((st) => ({ peers: st.peers.map((p) => (p.id === m.id ? { ...p, person: m.person, look: m.look } : p)) }))
+  } else if (m.t === 'voice') {
+    store.set((st) => ({ peers: st.peers.map((p) => (p.id === m.id ? { ...p, voice: m.on } : p)) }))
+  } else if (m.t === 'rtc') {
+    try {
+      rtcHandler?.(m.from, JSON.parse(m.d))
+    } catch {
+      /* sinyal rusak: abaikan */
+    }
   } else if (m.t === 'states') {
     for (const [id, s] of m.list) {
       const p = peerStates.get(id) // id sendiri tidak ada di daftar

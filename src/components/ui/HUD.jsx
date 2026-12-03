@@ -6,6 +6,7 @@ import EmoteBar from './EmoteBar'
 import { interact, coupleNames, promptFor } from '../../lib/interactions'
 import { wedding, longDate, timeRange } from '../../data/wedding'
 import OnlineChip from '../multiplayer/OnlineChip'
+import MicButton from './MicButton'
 import TouchControls from './TouchControls'
 import { IconSound, IconMute, IconSettings, IconExit, IconEye, IconSeat, IconCamera, IconSun, IconSunset, IconMoon } from './icons'
 import { AMBIENCE, AMBIENCE_ORDER } from '../../lib/ambience'
@@ -105,7 +106,8 @@ export default function HUD({ stageRef, onLeave }) {
           >
             <IconCamera />
           </button>
-          <EmoteBar />
+          <MicButton />
+        <EmoteBar />
         </div>
       )}
 

@@ -14,6 +14,7 @@ import { setAudioEnabled } from './lib/audio'
 import { preloadFullPhotos } from './lib/preload'
 import { preloadMusic, setMusicEnabled, setMusicTrack } from './lib/music'
 import { connect, disconnect } from './lib/net'
+import { startVoice, stopVoice } from './lib/voice'
 import { useGameControls, lockPointer } from './hooks/useGameControls'
 
 installInput()
@@ -49,7 +50,11 @@ export default function App({ onLeave }) {
   useEffect(() => {
     if (phase !== 'playing') return
     connect()
-    return disconnect
+    startVoice()
+    return () => {
+      stopVoice()
+      disconnect()
+    }
   }, [phase])
 
   // Laptop layar sentuh: ikuti input yang terakhir dipakai (jari atau mouse)

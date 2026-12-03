@@ -91,7 +91,7 @@ export function createDots(canvas, n) {
   let h = 1
   let waves = []
   let born = false
-  const st = { progress: 0, fill: 1, reveal: 0, pointer: null, tilt: [0, 0], tiltTo: [0, 0], override: null, gravityUntil: 0, time: 0, still: false, lite: false, ms: 0, frames: 0 }
+  const st = { progress: 0, fill: 1, reveal: 0, pointer: null, tilt: [0, 0], tiltTo: [0, 0], override: null, gravityUntil: 0, time: 0, still: false, lite: false, compact: false, ms: 0, frames: 0 }
   const A = [0, 0, 0, 0, 0, 0]
   const B = [0, 0, 0, 0, 0, 0]
 
@@ -157,7 +157,7 @@ export function createDots(canvas, n) {
       if (st.override) sample(st.override, i, A)
       else {
         // Tiap titik berangkat pada saat yang sedikit berbeda
-        let m = t <= 0 ? 0 : Math.max(0, Math.min(1, t * 1.6 - sd * 0.6))
+        let m = t <= 0 ? 0 : (st.compact ? Math.max(0, Math.min(1, t * 1.3 - sd * 0.3)) : Math.max(0, Math.min(1, t * 1.6 - sd * 0.6)))
         m = m * m * (3 - 2 * m)
         sample(scenes[i0], i, A)
         moving = m * (1 - m) * 4
@@ -195,10 +195,10 @@ export function createDots(canvas, n) {
         if (x < 4 || x > w - 4) vx *= -0.7
         x = Math.max(4, Math.min(w - 4, x))
       } else if (shown) {
-        const stiff = 62 + sd * 58
+        const stiff = st.compact ? 95 + sd * 40 : 62 + sd * 58
         vx += (tx - x) * stiff * dt
         vy += (ty - y) * stiff * dt
-        if (flow > 0.02) {
+        if (flow > 0.02 && !st.compact) {
           // Medan aliran: titik yang sedang berpindah terbawa arus, bukan garis lurus
           const a = Math.sin(x * 0.0062 + now * 1.3 + sd) * Math.cos(y * 0.0071 - now) * 6.2832
           const f = flow * (1500 + sd * 2300) * dt
@@ -236,7 +236,7 @@ export function createDots(canvas, n) {
       data[k] = x
       data[k + 1] = y
       const speed = Math.hypot(vx, vy)
-      const tail = speed > 60 && shown && !st.still && !st.lite ? Math.min(0.045, 70 / speed) : 0
+      const tail = speed > 60 && shown && !st.still && !st.lite && !st.compact ? Math.min(0.045, 70 / speed) : 0
       const q0 = i * 12
       trail[q0] = x
       trail[q0 + 1] = y

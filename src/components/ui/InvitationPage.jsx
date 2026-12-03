@@ -7,14 +7,14 @@ import { preloadMusic, playMusic, setMusicEnabled } from '../../lib/music'
 import { TOTAL, FIRST, dateOf, describe, indexOf, number } from '../../lib/days'
 import { coupleNames, gallery, saveCalendar, rsvpUrl } from './InvitationContent'
 import DayDots from './DayDots'
-import Console from './Console'
 import Presence from './Presence'
 import Kinetic from './Kinetic'
-import { Scramble, Odometer, Marquee, Magnetic, TiltCard, Slices } from './Motion'
+import FlexGallery from './FlexGallery'
+import { Scramble, Odometer, Magnetic, TiltCard, Slices } from './Motion'
 import { useScrollFx } from '../../hooks/useScrollFx'
 
 const cover = photos.find((p) => p.id === wedding.coverPhoto) ?? photos[0]
-// Tiga foto pertama disusun titik; sisanya jadi rol film
+// Tiga foto pertama disusun titik; sisanya masuk galeri flex
 const dotted = gallery.slice(0, 3)
 const film = photos.filter((p) => p.id !== cover.id && !dotted.includes(p))
 const event = new Date(wedding.events[0].start)
@@ -108,11 +108,6 @@ export default function InvitationPage({ opened, onOpen, onExplore }) {
             </div>
           </section>
 
-          <div className="days__pita">
-            <Marquee items={[coupleNames, longDate(wedding.events[0].start), `${number(TOTAL)} hari`]} />
-            <Marquee reverse items={wedding.events.map((e) => `${e.title}, ${timeRange(e)}`)} />
-          </div>
-
           <section data-scene className="days__part days__part--story">
             <div className="days__text days__text--pin">
               <p>{dayText.format(dateOf(current))}</p>
@@ -191,16 +186,9 @@ export default function InvitationPage({ opened, onOpen, onExplore }) {
             </section>
           ))}
 
-          <section data-scene data-pin className="film" style={{ '--count': film.length }}>
-            <div className="film__stage">
-              <div className="film__track">
-                {film.map((p, i) => (
-                  <figure key={p.id} style={{ '--i': i }}>
-                    <img src={p.src} alt="" loading="lazy" draggable="false" />
-                  </figure>
-                ))}
-              </div>
-            </div>
+          <section data-scene className="galeri">
+            <Kinetic>Potongan cerita kami</Kinetic>
+            <FlexGallery items={film} />
           </section>
 
           <section className="days__room">
@@ -233,7 +221,6 @@ export default function InvitationPage({ opened, onOpen, onExplore }) {
       )}
       {wipe && <div className="sapu" style={{ '--x': `${wipe.x}px`, '--y': `${wipe.y}px` }} aria-hidden="true" />}
       <Presence scroller={scroller} />
-      {open && <Console dots={dots} guest={guest.split(' ').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'tamu'} />}
     </div>
   )
 }

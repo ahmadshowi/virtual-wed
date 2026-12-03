@@ -397,3 +397,45 @@
     top: calc(172px + var(--safe-t));
   }
 }
+
+/* Mikrofon */
+.mic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.mic__btn {
+  position: relative;
+}
+.mic__btn.is-on {
+  background: #e8571c;
+  color: #fff;
+}
+.mic__btn.is-talking {
+  box-shadow: 0 0 0 4px rgba(232, 87, 28, 0.35), 0 0 0 9px rgba(232, 87, 28, 0.15);
+}
+.mic__count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #7fd18b;
+  color: #10300f;
+  font: 600 11px/18px var(--body);
+}
+.mic__note {
+  position: absolute;
+  right: calc(100% + 10px);
+  width: max-content;
+  max-width: min(260px, 60vw);
+  margin: 0;
+  padding: 8px 12px;
+  background: rgba(28, 28, 22, 0.9);
+  color: #f4eee4;
+  font-size: 13px;
+  line-height: 1.4;
+}

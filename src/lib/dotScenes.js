@@ -19,8 +19,8 @@ function put(sc, i, x, y, size, color) {
 export function portrait(img, crop, box, relief = 0) {
   const sc = blank(relief ? box : null)
   if (relief) sc.z = new Float32Array(TOTAL)
-  const ratio = box.w / box.h
-  const cols = Math.ceil(Math.sqrt(TOTAL * ratio))
+  const ratio = box.h > 0 ? box.w / box.h : 1
+  const cols = Math.max(1, Math.ceil(Math.sqrt(TOTAL * ratio)))
   const rows = Math.ceil(TOTAL / cols)
   const c = document.createElement('canvas')
   c.width = cols
@@ -197,13 +197,13 @@ function single(box) {
 
 /** Area gambar: kanan di layar lebar, atas di HP */
 export function stageBox(w, h) {
-  return w > 820 ? { x: w * 0.46, y: h * 0.1, w: w * 0.47, h: h * 0.8 } : { x: 20, y: 22, w: w - 40, h: h * 0.5 }
+  return w > 820 ? { x: w * 0.46, y: h * 0.1, w: w * 0.47, h: h * 0.8 } : { x: 22, y: 58, w: w - 44, h: h * 0.44 }
 }
 /** Area tulisan raksasa: selebar layar, di bawah */
 const wideBox = (w, h) => (w > 820 ? { x: w * 0.05, y: h * 0.46, w: w * 0.9, h: h * 0.46 } : stageBox(w, h))
 /** Bingkai foto galeri (3:4), bergantian kiri dan kanan di layar lebar */
 export function photoBox(k, w, h) {
-  const ph = w > 820 ? h * 0.84 : Math.min(h * 0.8, (w - 40) / 0.75)
+  const ph = w > 820 ? h * 0.84 : Math.min(h * 0.74, (w - 44) / 0.75)
   const pw = ph * 0.75
   const x = w > 820 ? (k % 2 ? w * 0.9 - pw : w * 0.1) : (w - pw) / 2
   return { x, y: (h - ph) / 2, w: pw, h: ph }

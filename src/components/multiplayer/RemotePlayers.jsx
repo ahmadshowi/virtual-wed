@@ -5,6 +5,7 @@ import Character, { makeBlobTexture } from '../character/Character'
 import { playLocomotion, turnTowards } from '../../lib/locomotion'
 import { emoteById } from '../../lib/emotes'
 import { peerStates } from '../../lib/net'
+import { speaking } from '../../lib/voice'
 import { getQuality } from '../../lib/quality'
 import { useStore } from '../../store'
 import { characterUrlFor } from '../../data/exhibition'
@@ -35,6 +36,13 @@ function RemotePlayer({ peer, blobTex }) {
   useFrame((state, rawDt) => {
     // Label nama disembunyikan bila tamu itu terlalu dekat dengan kamera
     if (tagRef.current) tagRef.current.visible = state.camera.position.distanceTo(root.current.position) > 2.4
+    // Sedang bicara: label membesar sedikit dan berwarna jingga
+    if (tagRef.current) {
+      const talk = speaking.get(peer.id)
+      tagRef.current.material.color.set(talk ? '#ffb27a' : '#ffffff')
+      const k = talk ? 1.12 + Math.sin(state.clock.elapsedTime * 14) * 0.03 : 1
+      tagRef.current.scale.set(tag.width * k, tag.height * k, 1)
+    }
     const dt = Math.min(rawDt, 1 / 20)
     const p = peerStates.get(peer.id)
     root.current.visible = !!p?.target

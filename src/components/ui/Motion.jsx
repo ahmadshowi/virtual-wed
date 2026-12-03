@@ -57,49 +57,6 @@ export function Odometer({ value }) {
   )
 }
 
-/** Dua pita teks berlawanan arah; miring dan makin cepat mengikuti kecepatan gulir */
-export function Marquee({ items, reverse }) {
-  const ref = useRef()
-  useEffect(() => {
-    if (still()) return
-    let frame = 0
-    let x = 0
-    let last = 0
-    const el = ref.current
-    const tick = (now) => {
-      frame = requestAnimationFrame(tick)
-      const dt = Math.min(0.1, (now - (last || now)) / 1000)
-      last = now
-      const v = parseFloat(getComputedStyle(el).getPropertyValue('--v')) || 0
-      x -= (70 + Math.abs(v) * 1500) * dt * (reverse ? -1 : 1) * (v < -0.02 ? -1 : 1)
-      const half = el.scrollWidth / 2
-      x = ((x % half) - half) % half
-      el.style.transform = `translate3d(${x}px, 0, 0) skewX(${v * -22}deg)`
-    }
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(frame)
-      last = 0
-      if (e.isIntersecting) frame = requestAnimationFrame(tick)
-    })
-    io.observe(el.parentElement)
-    return () => {
-      cancelAnimationFrame(frame)
-      io.disconnect()
-    }
-  }, [reverse])
-  const row = items.map((t, i) => <span key={i}>{t}</span>)
-  return (
-    <div className="pita" aria-hidden="true">
-      <div className="pita__track" ref={ref}>
-        {row}
-        {row}
-        {row}
-        {row}
-      </div>
-    </div>
-  )
-}
-
 /** Tombol yang tertarik ke kursor */
 export function Magnetic({ children, className, ...props }) {
   const move = (e) => {

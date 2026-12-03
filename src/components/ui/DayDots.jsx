@@ -72,7 +72,7 @@ const DayDots = forwardRef(function DayDots({ scroller, cover, gallery, crop, gu
           onDay(Math.round(st.fill * (TOTAL - 1)))
         }
         const img = s.querySelector('.days__frame img')
-        if (img) img.classList.toggle('is-sharp', r.top < 4 && r.top > -(r.height - vh * 0.98))
+        if (img) img.classList.toggle('is-sharp', r.top < vh * 0.06 && r.top > -(r.height - vh * 0.9))
       })
       target = p
       // Kembang api saat nama terakhir tersusun
@@ -125,7 +125,10 @@ const DayDots = forwardRef(function DayDots({ scroller, cover, gallery, crop, gu
       if (!images) return
       const w = window.innerWidth
       const h = window.innerHeight
+      // Jendela sempat berukuran nol (tab tersembunyi / sedang diubah): tunggu ukuran sungguhan
+      if (w < 60 || h < 60) return
       dots.resize(w, h)
+      st.compact = w <= 820
       dots.setScenes(buildScenes({ w, h, hero: images[0], crop, guest, couple, dateText, countdown: countdown(), images: images.slice(1) }))
       const g = calendarGeometry(stageBox(w, h))
       setYears(Array.from({ length: g.years }, (_, i) => ({ year: g.firstYear + i, x: g.x, y: g.y + (i * 8.4 + 3) * g.pitch })))
@@ -162,7 +165,7 @@ const DayDots = forwardRef(function DayDots({ scroller, cover, gallery, crop, gu
     }
     const onDown = (e) => {
       onMove(e)
-      if (!st.still && !e.target.closest('button, a, input, label, .konsol')) dots.wave(e.clientX, e.clientY, 15000)
+      if (!st.still && !e.target.closest('button, a, input, label')) dots.wave(e.clientX, e.clientY, 15000)
     }
     const onUp = (e) => {
       if (e.pointerType !== 'touch') return
