@@ -183,17 +183,16 @@ export function GuestbookSheet() {
   }, [open])
   if (!open) return null
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label="Buku tamu">
-      <button className="sheet__close" onClick={() => store.set({ rsvpOpen: false })} aria-label="Tutup">
+    // Kartu di samping meja: ruangan tetap terlihat, seperti menulis langsung di buku tamu
+    <aside className="desk-card" role="dialog" aria-label="Buku tamu">
+      <button className="desk-card__close" onClick={() => store.set({ rsvpOpen: false })} aria-label="Tutup">
         <IconClose />
       </button>
-      <div className="book">
-        <h2>Buku tamu</h2>
-        <p className="book__lead">Konfirmasi kehadiran dan tinggalkan doa untuk kedua mempelai.</p>
-        <RsvpForm />
-        <h3>Ucapan tamu</h3>
-        <Wishes limit={20} />
-      </div>
-    </div>
+      <p className="desk-card__kicker">Meja penerima tamu</p>
+      <h2>Buku tamu</h2>
+      <RsvpForm />
+      <h3>Ucapan terbaru</h3>
+      <Wishes limit={5} />
+    </aside>
   )
 }

@@ -263,3 +263,91 @@
   background: #3d4030;
   border-color: #3d4030;
 }
+
+/* Kartu buku tamu di samping meja (ruang 3D) */
+.desk-card {
+  position: fixed;
+  top: calc(16px + var(--safe-t, 0px));
+  right: calc(16px + var(--safe-r, 0px));
+  bottom: calc(16px + var(--safe-b, 0px));
+  z-index: 60;
+  width: min(420px, calc(100vw - 32px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 30px 28px 34px;
+  border-radius: 6px;
+  background: rgba(247, 243, 234, 0.97);
+  box-shadow: 0 24px 60px rgba(20, 16, 10, 0.35);
+  color: #2f3126;
+  font-size: 15px;
+  line-height: 1.5;
+  animation: desk-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.desk-card__kicker {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a7350;
+}
+.desk-card h2 {
+  margin: 2px 0 22px;
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 400;
+}
+.desk-card h3 {
+  margin: 40px 0 0;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+}
+.desk-card .rsvp__choice label.is-on {
+  color: #f7f3ea;
+  background: #3d4030;
+  border-color: #3d4030;
+}
+.desk-card .rsvp__choice label {
+  padding: 10px 4px;
+  font-size: 14px;
+}
+.desk-card__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #3d4030;
+  color: #f7f3ea;
+  cursor: pointer;
+}
+@keyframes desk-in {
+  from {
+    opacity: 0;
+    translate: 40px 0;
+  }
+}
+/* HP: kartu dari bawah, setengah layar ke atas tetap memperlihatkan meja */
+@media (max-width: 640px) {
+  .desk-card {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 78dvh;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: calc(30px + var(--safe-b, 0px));
+    animation-name: desk-up;
+  }
+}
+@keyframes desk-up {
+  from {
+    translate: 0 40px;
+    opacity: 0;
+  }
+}

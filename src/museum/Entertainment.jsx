@@ -192,6 +192,7 @@ function GuestDesk() {
         <mesh position={[0.2, 0.04, 0.05]} rotation={[Math.PI / 2, 0, 0.7]} material={mats.brass}>
           <cylinderGeometry args={[0.006, 0.006, 0.16, 8]} />
         </mesh>
+        <BookPages />
       </group>
 
       {/* kotak tanda kasih */}
@@ -221,6 +222,35 @@ function GuestDesk() {
   )
 }
 useGLTF.preload(VASE)
+
+/** Isi buku tamu di meja: daftar nama di kiri, ucapan terbaru di kanan (terbaca saat tamu berdiri di depan meja) */
+function BookPages() {
+  const [list, setList] = useState([])
+  useEffect(() => watchWishes(setList), [])
+  const latest = list[0]
+  const ink = '#3a3226'
+  // teks rebah di halaman, bagian atas tulisan menjauhi tamu
+  return (
+    <group position-y={0.034} rotation-x={-Math.PI / 2}>
+      <Text font={FONT_DISPLAY} fontSize={0.026} color={ink} position={[-0.145, 0.15, 0]} anchorX="center" anchorY="top">
+        Buku Tamu
+      </Text>
+      <Text font={FONT_BODY} fontSize={0.0145} lineHeight={1.7} maxWidth={0.22} color={ink} position={[-0.25, 0.1, 0]} anchorX="left" anchorY="top">
+        {list.length ? list.slice(0, 7).map((w, i) => `${i + 1}. ${clip(w.name, 26)}`).join('\n') : 'Belum ada tamu yang menulis.'}
+      </Text>
+      {latest && (
+        <>
+          <Text font={FONT_DISPLAY} fontSize={0.0165} lineHeight={1.45} maxWidth={0.22} color={ink} position={[0.035, 0.15, 0]} anchorX="left" anchorY="top">
+            {`“${clip(latest.message.replace(/\s+/g, ' '), 150)}”`}
+          </Text>
+          <Text font={FONT_BODY} fontSize={0.0135} color="#8a6a3a" position={[0.255, -0.15, 0]} anchorX="right" anchorY="bottom">
+            {`— ${clip(latest.name, 28)}`}
+          </Text>
+        </>
+      )}
+    </group>
+  )
+}
 
 /* ------------------------------------------------------------------ */
 /* Papan ucapan: 5 ucapan terbaru, bergulir bila lebih                 */
@@ -267,7 +297,7 @@ function WishBoard() {
       const p = scroll ? (((s - headRef.current) % SLOTS) + SLOTS) % SLOTS : s
       const y = top - p * SLOT + off
       g.position.y = y
-      const o = !scroll && s >= n ? 0 : THREE.MathUtils.smoothstep(y, top + SLOT, top) * THREE.MathUtils.smoothstep(y, bottom - SLOT, bottom)
+      const o = !scroll && s >= n ? 0 : (1 - THREE.MathUtils.smoothstep(y, top + 0.01, top + SLOT)) * THREE.MathUtils.smoothstep(y, bottom - SLOT, bottom - 0.01)
       g.visible = o > 0.01
       g.children.forEach((t) => (t.fillOpacity = o))
     })

@@ -25,7 +25,7 @@ export default function Experience() {
   const qualityName = useStore((s) => s.settings.quality)
   const coreReady = useStore((s) => s.coreReady)
   // Modal foto / lembar undangan menutupi scene → render hanya bila perlu
-  const modalOpen = useStore((s) => !!s.openPhotoId || s.infoOpen || s.rsvpOpen)
+  const modalOpen = useStore((s) => !!s.openPhotoId || s.infoOpen)
   const q = getQuality(qualityName)
 
   return (

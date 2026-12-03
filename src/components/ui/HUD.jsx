@@ -8,7 +8,7 @@ import { wedding, longDate, timeRange } from '../../data/wedding'
 import OnlineChip from '../multiplayer/OnlineChip'
 import MicButton from './MicButton'
 import TouchControls from './TouchControls'
-import { IconSound, IconMute, IconSettings, IconExit, IconEye, IconSeat, IconCamera, IconSun, IconSunset, IconMoon } from './icons'
+import { IconSound, IconMute, IconSettings, IconExit, IconEye, IconSeat, IconCamera, IconPen, IconSun, IconSunset, IconMoon } from './icons'
 import { AMBIENCE, AMBIENCE_ORDER } from '../../lib/ambience'
 
 const byId = Object.fromEntries(photos.map((p) => [p.id, p]))
@@ -129,7 +129,7 @@ export default function HUD({ stageRef, onLeave }) {
 
       {thingPrompt && !guided && !overlayOpen && (
         <button className="prompt" onClick={() => interact(nearbyThing)}>
-          <kbd>{touch ? <IconCamera /> : 'E'}</kbd>
+          <kbd>{touch ? nearbyThing === 'bukutamu' ? <IconPen /> : <IconCamera /> : 'E'}</kbd>
           <span className="prompt__text">
             <span className="prompt__action">{thingPrompt.action}</span>
             <span className="prompt__title">{thingPrompt.title}</span>
