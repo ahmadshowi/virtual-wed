@@ -1,4 +1,4 @@
-import { walls, benches, planters, weddingLayout, corridorPanels, WALL_HEIGHT } from '../data/museumLayout.js'
+import { walls, benches, planters, weddingLayout, WALL_HEIGHT } from '../data/museumLayout.js'
 
 /**
  * Collision ringan tanpa physics engine:
@@ -23,7 +23,6 @@ export function buildColliders() {
   }
   for (const p of planters) list.push({ ...boxFromCenter(p.x, p.z, 0.75, 0.75, 1.6), kind: 'furniture' })
   const { stage, tables, tableRadius, cake } = weddingLayout
-  for (const p of corridorPanels) list.push({ ...boxFromCenter(p.x, p.z, 0.9, 0.2, 1.9, 0.92), kind: 'furniture' })
   list.push({ ...boxFromCenter(stage.x, stage.z, stage.w, stage.d, stage.h), kind: 'furniture' })
   for (const t of tables) list.push({ ...boxFromCenter(t.x, t.z, tableRadius * 1.8, tableRadius * 1.8, 0.8), kind: 'furniture' })
   list.push({ ...boxFromCenter(cake.x, cake.z, cake.size, cake.size, 1.6), kind: 'furniture' })

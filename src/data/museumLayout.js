@@ -86,15 +86,16 @@ export const roomLights = [
 ]
 
 /**
- * Papan penyambut berkaki di lorong, menghadap tamu yang datang dan sedikit ke tengah.
- * side -1 = sisi kiri, 1 = kanan
+ * Info di lorong: lampu-lampu gantung menyusun tulisan pendek (`sign`) saat tamu mendekat.
+ * Isi lengkapnya (`title`, `lines`) dibaca lewat tombol "Baca lengkap" dan mode dipandu.
  */
 const people = exhibition.people
+const clock = (iso) => timeRange({ start: iso, end: iso }).split(' ')[0]
 export const corridorPanels = [
-  { id: 'salam', side: -1, z: 23.2, title: 'Selamat datang', lines: [wedding.opening] },
-  { id: 'mempelai', side: 1, z: 20, title: people.map((p) => p.name).join(' & '), lines: people.flatMap((p) => [wedding.couple[p.id].fullName, wedding.couple[p.id].parents]) },
-  ...wedding.events.map((e, i) => ({ id: e.id, side: i % 2 ? 1 : -1, z: 16.8 - i * 2.4, title: e.title, lines: [longDate(e.start), timeRange(e), e.venue, e.address] })),
-].map((p) => ({ ...p, x: p.side * 1.22, ry: -p.side * 0.5 }))
+  { id: 'salam', z: 24.2, sign: ['Selamat datang'], title: 'Selamat datang', lines: [wedding.opening] },
+  { id: 'mempelai', z: 20.6, sign: [people.map((p) => p.name).join(' & ')], title: people.map((p) => p.name).join(' & '), lines: people.flatMap((p) => [wedding.couple[p.id].fullName, wedding.couple[p.id].parents]) },
+  ...wedding.events.map((e, i) => ({ id: e.id, z: 17 - i * 3.6, sign: [e.title, clock(e.start)], title: e.title, lines: [longDate(e.start), timeRange(e), e.venue, e.address] })),
+]
 
 /** Pernikahan: pelaminan (aula, dinding utara) & resepsi (galeri timur) */
 export const weddingLayout = {

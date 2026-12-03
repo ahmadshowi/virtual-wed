@@ -6,7 +6,7 @@ import { wedding } from '../data/wedding'
 /** Objek yang bisa dipakai tamu (jaraknya dicek Player tiap 0.12 detik) */
 export const interactables = [
   { id: 'couple', x: weddingLayout.stage.x, z: weddingLayout.photoSpot.z, reach: weddingLayout.photoSpot.reach },
-  ...corridorPanels.map((p) => ({ id: `papan-${p.id}`, x: p.x + Math.sin(p.ry) * 0.6, z: p.z + Math.cos(p.ry) * 0.6, reach: 1.3, title: p.title })),
+  ...corridorPanels.map((p) => ({ id: `papan-${p.id}`, x: 0, z: p.z + 2.6, reach: 1.5, title: p.title })),
 ]
 const byId = Object.fromEntries(interactables.map((it) => [it.id, it]))
 

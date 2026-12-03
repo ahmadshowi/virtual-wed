@@ -23,7 +23,7 @@ let micAnalyser = null
 let running = false
 let loop = 0
 let unsubscribe = null
-const links = new Map() // id → { pc, polite, makingOffer, ignoreOffer, panner, analyser, el }
+const links = new Map() // id → { pc, panner, analyser, source, el }
 export const speaking = new Map() // id ('me' untuk diri sendiri) → true saat bersuara
 if (import.meta.env.DEV) window.__voice = { links, speaking }
 
@@ -98,64 +98,99 @@ function reconcile() {
     .sort((a, b) => a.d - b.d)
     .slice(0, MAX_LINKS)
     .map((p) => p.id)
-  for (const id of [...links.keys()]) if (!wanted.includes(id)) drop(id)
-  for (const id of wanted) if (!links.has(id)) link(id)
+  const present = new Set(peers.map((p) => p.id))
+  for (const [id, l] of [...links]) {
+    // Jalur yang dibuka pihak lain dipertahankan selama orangnya masih di ruang: kabar
+    // "mikrofon menyala" bisa tiba lebih lambat dari tawarannya. Penutupnya urusan pemulai.
+    if (l.remote ? !present.has(id) : !wanted.includes(id)) drop(id)
+  }
+  // Hanya pemulai yang membuka jalur; pihak lain menunggu tawarannya
+  for (const id of wanted) if (!links.has(id) && starts(id)) link(id)
 }
+
+/**
+ * Satu jalur suara per pasangan tamu. Yang id-nya lebih kecil selalu memulai (menawar), yang lain
+ * hanya menjawab: tidak ada tawaran yang bertabrakan. Jalurnya selalu dua arah, jadi menyalakan
+ * mikrofon cukup memasang suara ke jalur yang sudah ada, tanpa negosiasi ulang.
+ */
+const starts = (id) => myId() < id
 
 function link(id) {
   const pc = new RTCPeerConnection({ iceServers: ICE })
-  // Sopan = mengalah bila kedua pihak menawar bersamaan ("perfect negotiation")
-  const l = { pc, polite: myId() > id, makingOffer: false, ignoreOffer: false }
+  const l = { pc }
   links.set(id, l)
-  pc.onicecandidate = (e) => e.candidate && sendRtc(id, { cand: e.candidate })
-  pc.onnegotiationneeded = async () => {
-    try {
-      l.makingOffer = true
-      await pc.setLocalDescription()
-      sendRtc(id, { desc: pc.localDescription })
-    } catch {
-      /* dicoba lagi pada negosiasi berikutnya */
-    } finally {
-      l.makingOffer = false
-    }
-  }
   pc.ontrack = (e) => hear(l, e.streams[0] ?? new MediaStream([e.track]))
-  pc.onconnectionstatechange = () => pc.connectionState === 'failed' && pc.restartIce()
-  if (stream) addTrack(l)
-  else pc.addTransceiver('audio', { direction: 'recvonly' })
+  pc.onconnectionstatechange = () => {
+    // Jalur putus total: pemulai menawar ulang dengan jalur jaringan baru
+    if (pc.connectionState === 'failed' && starts(id) && links.get(id) === l) offer(id, l, true)
+    // Pemulai menutup jalurnya: tutup juga di sini
+    if ((pc.connectionState === 'failed' || pc.connectionState === 'closed') && l.remote && links.get(id) === l) drop(id)
+  }
+  if (starts(id)) {
+    const t = pc.addTransceiver('audio', { direction: 'sendrecv', streams: stream ? [stream] : [] })
+    if (stream) t.sender.replaceTrack(stream.getAudioTracks()[0])
+    offer(id, l)
+  }
+  return l
 }
 
-function addTrack(l) {
-  const track = stream.getAudioTracks()[0]
-  const idle = l.pc.getTransceivers().find((t) => t.receiver.track.kind === 'audio' && !t.sender.track)
-  if (idle) {
-    idle.direction = 'sendrecv'
-    idle.sender.replaceTrack(track)
-  } else l.pc.addTrack(track, stream)
-}
-
-async function handleSignal(from, { desc, cand }) {
-  if (!running) return
-  if (!links.has(from)) link(from)
-  const l = links.get(from)
-  const pc = l.pc
+async function offer(id, l, iceRestart = false) {
   try {
-    if (desc) {
-      const collision = desc.type === 'offer' && (l.makingOffer || pc.signalingState !== 'stable')
-      l.ignoreOffer = !l.polite && collision
-      if (l.ignoreOffer) return
-      await pc.setRemoteDescription(desc)
-      if (desc.type === 'offer') {
-        await pc.setLocalDescription()
-        sendRtc(from, { desc: pc.localDescription })
+    await l.pc.setLocalDescription(await l.pc.createOffer({ iceRestart }))
+    await gathered(l.pc)
+    if (links.get(id) === l) sendRtc(id, { desc: l.pc.localDescription })
+  } catch {
+    /* jalur sudah ditutup */
+  }
+}
+
+/**
+ * Tunggu semua jalur jaringan terkumpul, lalu kirim sekali dalam satu deskripsi.
+ * Lebih sedikit pesan sinyal: penting di Supabase yang membatasi pesan per detik.
+ */
+function gathered(pc) {
+  if (pc.iceGatheringState === 'complete') return Promise.resolve()
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      pc.removeEventListener('icegatheringstatechange', check)
+      resolve()
+    }
+    const check = () => pc.iceGatheringState === 'complete' && done()
+    const timer = setTimeout(done, 2500)
+    pc.addEventListener('icegatheringstatechange', check)
+  })
+}
+
+/** Pasang suara mikrofon ke jalur yang sudah ada */
+function addTrack(l) {
+  const t = l.pc.getTransceivers()[0]
+  if (t) t.sender.replaceTrack(stream.getAudioTracks()[0])
+}
+
+async function handleSignal(from, { desc }) {
+  if (!running || !desc) return
+  try {
+    if (desc.type === 'offer') {
+      // Tawaran baru dari pemulai: selalu mulai dari jalur yang bersih
+      if (links.has(from)) drop(from)
+      const l = link(from)
+      l.remote = true
+      await l.pc.setRemoteDescription(desc)
+      const t = l.pc.getTransceivers()[0]
+      if (t) {
+        t.direction = 'sendrecv'
+        if (stream) t.sender.replaceTrack(stream.getAudioTracks()[0])
       }
-    } else if (cand) {
-      await pc.addIceCandidate(cand).catch((e) => {
-        if (!l.ignoreOffer) throw e
-      })
+      await l.pc.setLocalDescription(await l.pc.createAnswer())
+      await gathered(l.pc)
+      if (links.get(from) === l) sendRtc(from, { desc: l.pc.localDescription })
+    } else if (desc.type === 'answer') {
+      const l = links.get(from)
+      if (l && l.pc.signalingState === 'have-local-offer') await l.pc.setRemoteDescription(desc)
     }
   } catch {
-    /* sinyal tidak cocok: sambungan akan dinegosiasikan ulang */
+    /* sinyal tidak cocok: pemulai akan menawar ulang saat jalurnya disusun lagi */
   }
 }
 

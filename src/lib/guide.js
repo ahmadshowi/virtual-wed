@@ -3,18 +3,14 @@ import { corridorPanels, weddingLayout } from '../data/museumLayout'
 
 /** Mode dipandu: tamu diantar berhenti di tiap panel lorong, lalu ke mempelai */
 export const stops = [
-  ...corridorPanels.map((p) => {
-    const nx = Math.sin(p.ry)
-    const nz = Math.cos(p.ry)
-    return {
-      x: p.x + nx * 1.25,
-      z: p.z + nz * 1.25,
-      title: p.title,
-      lines: p.lines,
-      // Kamera tepat di depan papan
-      focus: { pos: [p.x + nx * 1.6, 1.52, p.z + nz * 1.6], look: [p.x, 1.45, p.z] },
-    }
-  }),
+  ...corridorPanels.map((p) => ({
+    x: 0,
+    z: p.z + 3.1,
+    title: p.title,
+    lines: p.lines,
+    // Kamera agak jauh di depan tulisan lampu agar terbaca utuh
+    focus: { pos: [0, 1.45, p.z + 4.3], look: [0, 2.15, p.z] },
+  })),
   { x: 0, z: weddingLayout.photoSpot.z + 1.2, title: 'Pelaminan', lines: ['Maju sedikit untuk menyapa dan berfoto bersama mempelai.', 'Ruang kiri berisi foto perjalanan, ruang kanan tempat resepsi.'] },
 ]
 

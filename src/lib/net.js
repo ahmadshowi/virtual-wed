@@ -1,5 +1,6 @@
 import { store } from '../store'
 import { playerState } from './playerState'
+import { openSupabaseRoom, supabaseReady } from './supabaseRoom'
 
 /**
  * Klien multiplayer. Daftar pemain (nama, karakter) ada di store → memicu render React;
@@ -65,7 +66,8 @@ function open() {
   clearTimeout(retryTimer)
   if (ws) return
   store.set({ netStatus: 'connecting' })
-  const sock = new WebSocket(socketUrl())
+  // Tanpa server ruang sendiri: Supabase Realtime (bila VITE_SUPABASE_* diisi dan VITE_ROOMS_URL kosong)
+  const sock = !ROOMS_URL && supabaseReady() ? openSupabaseRoom() : new WebSocket(socketUrl())
   ws = sock
 
   sock.onopen = () => {
@@ -93,7 +95,7 @@ function open() {
 }
 
 function send(msg) {
-  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
+  if (ws?.readyState === 1) ws.send(JSON.stringify(msg))
 }
 
 function handle(m) {

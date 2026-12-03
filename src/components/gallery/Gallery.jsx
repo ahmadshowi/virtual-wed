@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { Text, useTexture } from '@react-three/drei'
+import { useTexture } from '@react-three/drei'
 import { photos } from '../../data/photos'
-import { corridorPanels, ceilingAt } from '../../data/museumLayout'
+import { ceilingAt } from '../../data/museumLayout'
 import PhotoFrame from './PhotoFrame'
-import { FONT_DISPLAY, FONT_BODY } from './galleryShared'
 
 // Thumbnail mulai diunduh sejak halaman dibuka (bersamaan dengan model), sehingga
 // foto di dinding sudah siap saat intro / tiket selesai
@@ -21,9 +20,6 @@ export default function Gallery() {
         <PhotoFrame key={p.id} photo={p} />
       ))}
       <CeilingFixtures />
-      {corridorPanels.map((p) => (
-        <Easel key={p.id} panel={p} />
-      ))}
     </group>
   )
 }
@@ -108,48 +104,6 @@ function CeilingFixtures() {
           </mesh>
         )
       })}
-    </group>
-  )
-}
-
-/** Papan kaca buram yang menggantung dari langit-langit, tepinya bercahaya */
-const glassMats = {}
-function getGlassMats() {
-  if (!glassMats.glass) {
-    glassMats.glass = new THREE.MeshStandardMaterial({ color: '#fffaf2', roughness: 0.15, transparent: true, opacity: 0.72, emissive: '#ffe9cc', emissiveIntensity: 0.35 })
-    glassMats.edge = new THREE.MeshBasicMaterial({ color: '#ffd9a6', toneMapped: false })
-    glassMats.wire = new THREE.MeshStandardMaterial({ color: '#2a2420', roughness: 0.5, metalness: 0.6 })
-    glassMats.box = new THREE.BoxGeometry(1, 1, 1)
-  }
-  return glassMats
-}
-function Easel({ panel }) {
-  const m = getGlassMats()
-  const top = 3.2
-  const cy = 1.45
-  const h = 1.05
-  return (
-    <group position={[panel.x, 0, panel.z]} rotation-y={panel.ry}>
-      {[-0.4, 0.4].map((x) => (
-        <mesh key={x} geometry={m.box} material={m.wire} position={[x, (top + cy + h / 2) / 2, 0]} scale={[0.006, top - cy - h / 2, 0.006]} />
-      ))}
-      <mesh geometry={m.box} material={m.glass} position-y={cy} scale={[0.92, h, 0.02]} />
-      {[
-        [0, h / 2, 0.92, 0.012],
-        [0, -h / 2, 0.92, 0.012],
-        [-0.46, 0, 0.012, h],
-        [0.46, 0, 0.012, h],
-      ].map(([x, yy, w, hh], i) => (
-        <mesh key={i} geometry={m.box} material={m.edge} position={[x, cy + yy, 0]} scale={[w, hh, 0.024]} />
-      ))}
-      <group position={[0, cy, 0.014]}>
-        <Text font={FONT_DISPLAY} fontSize={0.095} maxWidth={0.78} lineHeight={1.1} color="#2b241c" anchorX="center" anchorY="bottom" textAlign="center" position-y={0.25}>
-          {panel.title}
-        </Text>
-        <Text font={FONT_BODY} fontSize={0.037} lineHeight={1.55} maxWidth={0.76} color="#3d342b" anchorX="center" anchorY="top" textAlign="center" position-y={0.17}>
-          {panel.lines.join('\n')}
-        </Text>
-      </group>
     </group>
   )
 }

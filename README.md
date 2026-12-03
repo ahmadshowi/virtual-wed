@@ -46,6 +46,15 @@ Tamu bisa diantar otomatis (berhenti di tiap papan) atau jalan sendiri (WASD + m
 
 ## Online
 
+**Cara termudah (tanpa server sendiri): Supabase Realtime.** Buat proyek gratis di supabase.com, buka Settings → API, lalu isi di Vercel (Settings → Environment Variables) dan deploy ulang:
+
+- `VITE_SUPABASE_URL` = Project URL
+- `VITE_SUPABASE_ANON_KEY` = publishable / anon key (jangan service_role)
+
+Kehadiran tamu, gerakan, dan sinyal suara lewat Supabase (`src/lib/supabaseRoom.js`); `server/rooms.mjs` tidak dipakai. Gerakan dikirim paling sering 2,5× per detik agar muat di batas paket gratis. Bila `VITE_ROOMS_URL` diisi, server ruang sendiri yang dipakai.
+
+**Atau server ruang sendiri:**
+
 Ruang tamu (bertemu tamu lain di undangan dan di ruang 3D) butuh server Node yang terus berjalan: `server/rooms.mjs`. **Vercel hanya menyajikan tampilan**, jadi di Vercel tamu tidak akan saling bertemu sampai servernya dipasang di tempat lain.
 
 1. **Server ruang di Render:** Render → New → Blueprint → pilih repo ini (`render.yaml` sudah disiapkan). Catat alamatnya, mis. `https://undangan-ruang.onrender.com`, lalu buka `/health` dan pastikan tertulis `ok`.
