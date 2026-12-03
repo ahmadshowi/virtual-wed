@@ -6,6 +6,13 @@ import { playerState } from './playerState'
  * gerakan ada di `peerStates` dan dibaca tiap frame tanpa React.
  */
 const SEND_MS = 100
+/**
+ * Alamat server ruang. Kosong = server yang sama dengan halaman (npm run dev / npm start).
+ * Bila tampilan dipasang di Vercel, isi VITE_ROOMS_URL dengan alamat server Node, mis.
+ * https://undangan-ruang.onrender.com
+ */
+const ROOMS_URL = (import.meta.env.VITE_ROOMS_URL || '').replace(/\/+$/, '')
+const socketUrl = () => (ROOMS_URL ? `${ROOMS_URL.replace(/^http/, 'ws')}/ws` : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`)
 
 /** id → { target: [x, z, facing, speed, duduk, emote], pos: Vector3 | null } */
 export const peerStates = new Map()
@@ -19,7 +26,17 @@ let lastSent = ''
 let lastPerson = ''
 let lastLook = ''
 
-export function connect() {
+/** Kursor & posisi gulir saat membaca undangan (0..1) */
+export const reader = { x: 0.5, y: 0.5, page: 0 }
+let role = null // 'room' (ruang 3D) | 'invite' (halaman undangan)
+
+export function connect(as = 'room') {
+  if (ws && role !== as) {
+    const old = ws
+    ws = null
+    old.close()
+  }
+  role = as
   wanted = true
   retry = 0
   open()
@@ -40,12 +57,13 @@ function open() {
   clearTimeout(retryTimer)
   if (ws) return
   store.set({ netStatus: 'connecting' })
-  const sock = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`)
+  const sock = new WebSocket(socketUrl())
   ws = sock
 
   sock.onopen = () => {
     if (sock !== ws) return
-    const { person, look } = store.get().settings
+    const { look } = store.get().settings
+    const person = role === 'invite' ? 'w' : store.get().settings.person
     lastPerson = person
     lastLook = look.join()
     send({ t: 'join', room: store.get().roomCode, name: store.get().guestName, person, look })
@@ -85,12 +103,12 @@ function handle(m) {
     const { id, name, person, look, s } = m.peer
     peerStates.set(id, { target: s, pos: null })
     store.set((st) => ({ peers: [...st.peers, { id, name, person, look }] }))
-    toast(`${name} masuk`)
+    toast(person === 'w' ? `${name} sedang membuka undangan` : `${name} masuk ke ruang virtual`)
   } else if (m.t === 'leave') {
     const gone = store.get().peers.find((p) => p.id === m.id)
     peerStates.delete(m.id)
     store.set((st) => ({ peers: st.peers.filter((p) => p.id !== m.id) }))
-    if (gone) toast(`${gone.name} keluar`)
+    if (gone) toast(gone.person === 'w' ? `${gone.name} menutup undangan` : `${gone.name} keluar`)
   } else if (m.t === 'person') {
     store.set((st) => ({ peers: st.peers.map((p) => (p.id === m.id ? { ...p, person: m.person, look: m.look } : p)) }))
   } else if (m.t === 'states') {
@@ -109,13 +127,14 @@ const r = (v) => Math.round(v * 1000) / 1000
 
 function sendState() {
   const p = playerState
-  const { person, look } = store.get().settings
+  const { look } = store.get().settings
+  const person = role === 'invite' ? 'w' : store.get().settings.person
   if (person !== lastPerson || look.join() !== lastLook) {
     lastPerson = person
     lastLook = look.join()
     send({ t: 'person', person, look })
   }
-  const s = [r(p.position.x), r(p.position.z), r(p.facing), r(p.speed), p.seat ? 1 : 0, p.emote?.name ?? null]
+  const s = role === 'invite' ? [r(reader.x * 10), r(reader.y * 10), r(reader.page * 10), 0, 0, null] : [r(p.position.x), r(p.position.z), r(p.facing), r(p.speed), p.seat ? 1 : 0, p.emote?.name ?? null]
   const key = JSON.stringify(s)
   if (key === lastSent) return
   lastSent = key

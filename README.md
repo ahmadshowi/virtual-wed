@@ -45,6 +45,18 @@ Dibuka dari tombol "Jelajahi" (alamat berakhiran `#jelajah`). Tamu masuk lewat l
 
 Tamu bisa diantar otomatis (berhenti di tiap papan) atau jalan sendiri (WASD + mouse, joystick di HP). Di depan panggung ada foto bersama mempelai. Tombol kembali di HP mengembalikan ke undangan.
 
+## Online
+
+Ruang tamu (bertemu tamu lain di undangan dan di ruang 3D) butuh server Node yang terus berjalan: `server/rooms.mjs`. **Vercel hanya menyajikan tampilan**, jadi di Vercel tamu tidak akan saling bertemu sampai servernya dipasang di tempat lain.
+
+1. **Server ruang di Render:** Render → New → Blueprint → pilih repo ini (`render.yaml` sudah disiapkan). Catat alamatnya, mis. `https://undangan-ruang.onrender.com`, lalu buka `/health` dan pastikan tertulis `ok`.
+2. **Vercel:** Settings → Environment Variables → `VITE_ROOMS_URL` = alamat dari langkah 1 → deploy ulang.
+3. Atau cukup pakai alamat Render untuk semuanya (tampilan + server), tanpa Vercel.
+
+**Shared hosting (cPanel):** bisa bila ada menu **Setup Node.js App** (Node 20 ke atas) dan hosting mengizinkan WebSocket. Application root = folder proyek, startup file = `app.cjs`, lalu jalankan `npm ci` dan `npm run build` dari menu itu. Cek `https://domainmu/health` harus tertulis `ok`. Kalau tamu tetap tidak saling bertemu, hosting itu memblokir WebSocket: pasang tampilan di shared hosting (unggah isi `dist/`) dan servernya di Render, dengan `VITE_ROOMS_URL` diisi sebelum `npm run build`. Tanpa menu Node.js, shared hosting hanya bisa menyajikan tampilan.
+
+Server Render paket gratis tertidur saat sepi dan butuh beberapa puluh detik untuk bangun; cek harga dan batasnya di situs Render sebelum hari-H. Selama server belum tersambung, undangan tetap tampil normal, hanya tanpa tamu lain.
+
 ## Belum ada
 
 RSVP yang tersimpan di server, kata sandi, dan pembagian ruang otomatis. Semua foto bisa dilihat siapa pun yang punya alamat situs.

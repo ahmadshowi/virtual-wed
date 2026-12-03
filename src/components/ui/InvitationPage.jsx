@@ -8,6 +8,7 @@ import { TOTAL, FIRST, dateOf, describe, indexOf, number } from '../../lib/days'
 import { coupleNames, gallery, saveCalendar, rsvpUrl } from './InvitationContent'
 import DayDots from './DayDots'
 import Console from './Console'
+import Presence from './Presence'
 import Kinetic from './Kinetic'
 import { Scramble, Odometer, Marquee, Magnetic, TiltCard, Slices } from './Motion'
 import { useScrollFx } from '../../hooks/useScrollFx'
@@ -231,6 +232,7 @@ export default function InvitationPage({ opened, onOpen, onExplore }) {
         </>
       )}
       {wipe && <div className="sapu" style={{ '--x': `${wipe.x}px`, '--y': `${wipe.y}px` }} aria-hidden="true" />}
+      <Presence scroller={scroller} />
       {open && <Console dots={dots} guest={guest.split(' ').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'tamu'} />}
     </div>
   )

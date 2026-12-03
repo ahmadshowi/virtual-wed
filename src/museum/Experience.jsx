@@ -8,6 +8,7 @@ import MuseumRoom from './MuseumRoom'
 import Furniture from './Furniture'
 import Player from '../components/character/Player'
 import Wedding from './Wedding'
+import Corridor from './Corridor'
 import RemotePlayers from '../components/multiplayer/RemotePlayers'
 import Gallery from '../components/gallery/Gallery'
 import BoothCapture from './BoothCapture'
@@ -52,6 +53,7 @@ export default function Experience() {
       {coreReady && (
         <Suspense fallback={null}>
           <Wedding />
+          <Corridor />
           <RemotePlayers />
           <Gallery />
         </Suspense>

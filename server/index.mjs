@@ -9,7 +9,8 @@ const serve = sirv(dist, { etag: true })
 const port = Number(process.env.PORT) || 4173
 
 const server = http.createServer((req, res) =>
-  serve(req, res, () => {
+  // Dipakai hosting untuk memeriksa server hidup
+  req.url === '/health' ? res.end('ok') : serve(req, res, () => {
     res.statusCode = 404
     res.end('Tidak ditemukan')
   }),

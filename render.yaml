@@ -1,0 +1,13 @@
+# Blueprint Render: server ruang tamu (WebSocket) beserta tampilannya.
+# Render → New → Blueprint → pilih repo ini. Lihat README bagian "Online".
+services:
+  - type: web
+    name: undangan-ruang
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'

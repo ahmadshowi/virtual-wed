@@ -12,7 +12,7 @@ export const stops = [
       title: p.title,
       lines: p.lines,
       // Kamera tepat di depan papan
-      focus: { pos: [p.x + nx * 1.75, 1.5, p.z + nz * 1.75], look: [p.x, 1.4, p.z] },
+      focus: { pos: [p.x + nx * 1.6, 1.52, p.z + nz * 1.6], look: [p.x, 1.45, p.z] },
     }
   }),
   { x: 0, z: weddingLayout.photoSpot.z + 1.2, title: 'Pelaminan', lines: ['Maju sedikit untuk menyapa dan berfoto bersama mempelai.', 'Ruang kiri berisi foto perjalanan, ruang kanan tempat resepsi.'] },

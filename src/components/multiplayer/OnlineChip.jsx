@@ -34,7 +34,8 @@ export default function OnlineChip() {
     }
   }
 
-  const label = STATUS[status] ?? `${peers.length + 1} orang`
+  const reading = peers.filter((p) => p.person === 'w').length
+  const label = STATUS[status] ?? `${peers.length + 1 - reading} di ruang${reading ? `, ${reading} membaca undangan` : ''}`
   return (
     <div className="online">
       <button className={`online__chip is-${status}`} onClick={copy} title={[`${me} (kamu)`, ...peers.map((p) => p.name)].join('\n')} aria-label={`${label} di ruang ${code}. Salin tautan undangan`}>

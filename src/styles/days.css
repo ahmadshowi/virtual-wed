@@ -664,3 +664,127 @@
     transform: none;
   }
 }
+
+/* ---- Tamu lain yang sedang membuka undangan */
+.hadir__jumlah {
+  position: fixed;
+  z-index: 5;
+  top: calc(16px + var(--safe-t));
+  right: calc(18px + var(--safe-r));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 36px);
+  margin: 0;
+  padding: 7px 12px;
+  background: var(--ink-d);
+  color: var(--sheet);
+  font-size: 13px;
+}
+.hadir__jumlah b {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7fd18b;
+  animation: denyut 1.6s ease-in-out infinite;
+}
+@keyframes denyut {
+  50% {
+    transform: scale(1.7);
+    opacity: 0.5;
+  }
+}
+.hadir__kabar {
+  position: fixed;
+  z-index: 5;
+  top: calc(52px + var(--safe-t));
+  right: calc(18px + var(--safe-r));
+  margin: 0;
+  padding: 7px 12px;
+  background: var(--accent-d);
+  color: #fff;
+  font-size: 13px;
+  animation: kabar 3.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes kabar {
+  0% {
+    transform: translateX(120%);
+  }
+  12%,
+  85% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+.hadir__rel {
+  position: fixed;
+  z-index: 4;
+  top: 12dvh;
+  bottom: 12dvh;
+  right: 6px;
+  width: 2px;
+  pointer-events: none;
+}
+.hadir__tanda {
+  position: absolute;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px var(--ink-d);
+}
+.hadir__tanda i,
+.hadir__kursor i {
+  position: absolute;
+  white-space: nowrap;
+  font: 400 12px 'Familjen Grotesk', sans-serif;
+  font-style: normal;
+  padding: 2px 6px;
+  background: var(--ink-d);
+  color: var(--sheet);
+  box-shadow: inset 3px 0 0 var(--c);
+}
+.hadir__tanda i {
+  right: 16px;
+  top: -4px;
+}
+.hadir__kursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hadir__kursor svg {
+  display: block;
+  fill: var(--ink-d);
+  stroke: var(--c);
+  stroke-width: 1.5;
+}
+.hadir__kursor i {
+  left: 14px;
+  top: 14px;
+}
+@media (max-width: 820px) {
+  .hadir__jumlah {
+    top: auto;
+    bottom: calc(14px + var(--safe-b));
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+    max-width: calc(100vw - 210px);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .hadir__jumlah .panjang {
+    display: none;
+  }
+  .hadir__kabar {
+    top: calc(14px + var(--safe-t));
+  }
+}

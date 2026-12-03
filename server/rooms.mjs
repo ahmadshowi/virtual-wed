@@ -5,13 +5,13 @@ import { WebSocketServer } from 'ws'
  * Server ruangan: meneruskan gerakan antarpemain di ruang yang sama. Tidak menyimpan apa pun
  * ke disk; ruang hilang saat pemain terakhir keluar.
  */
-export const MAX_PLAYERS = 16 // per ruang
+export const MAX_PLAYERS = 40 // per ruang (termasuk yang sedang membaca undangan)
 const MAX_CONNECTIONS = 200
 const TICK_MS = 100
 const PING_MS = 20000
 const JOIN_TIMEOUT_MS = 5000
 const MAX_MSG_PER_SEC = 40
-const PEOPLE = ['a', 'b'] // id di src/data/exhibition.js
+const PEOPLE = ['a', 'b', 'w'] // id di src/data/exhibition.js; 'w' = sedang membaca undangan
 
 const cleanRoom = (v) =>
   String(v ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) || 'utama'

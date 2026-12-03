@@ -81,8 +81,8 @@ export const roomLights = [
   { x: 0, z: 0, intensity: 30 },
   { x: -12, z: 0, intensity: 24 },
   { x: 12, z: 0, intensity: 24 },
-  { x: 0, z: 24, intensity: 7 },
-  { x: 0, z: 16, intensity: 7 },
+  { x: 0, z: 24, intensity: 3.5 },
+  { x: 0, z: 16, intensity: 3.5 },
 ]
 
 /**

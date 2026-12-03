@@ -19,7 +19,8 @@ export default function RemotePlayers() {
   const quality = getQuality(useStore((s) => s.settings.quality))
   const blobTex = useMemo(() => makeBlobTexture(), [])
   useEffect(() => () => blobTex.dispose(), [blobTex])
-  return peers.map((p) => <RemotePlayer key={p.id} peer={p} blobTex={quality.shadows ? null : blobTex} />)
+  // Tamu yang sedang membaca undangan tidak punya karakter
+  return peers.filter((p) => p.person !== 'w').map((p) => <RemotePlayer key={p.id} peer={p} blobTex={quality.shadows ? null : blobTex} />)
 }
 
 function RemotePlayer({ peer, blobTex }) {
@@ -30,7 +31,10 @@ function RemotePlayer({ peer, blobTex }) {
   useEffect(() => () => tag.texture.dispose(), [tag])
   const url = characterUrlFor(peer.person)
 
-  useFrame((_, rawDt) => {
+  const tagRef = useRef()
+  useFrame((state, rawDt) => {
+    // Label nama disembunyikan bila tamu itu terlalu dekat dengan kamera
+    if (tagRef.current) tagRef.current.visible = state.camera.position.distanceTo(root.current.position) > 2.4
     const dt = Math.min(rawDt, 1 / 20)
     const p = peerStates.get(peer.id)
     root.current.visible = !!p?.target
@@ -62,7 +66,7 @@ function RemotePlayer({ peer, blobTex }) {
           <Character key={url} url={url} look={peer.look} ref={animRef} />
         </Suspense>
       </group>
-      <sprite position-y={TAG_Y} scale={[tag.width, tag.height, 1]} renderOrder={2}>
+      <sprite ref={tagRef} position-y={TAG_Y} scale={[tag.width, tag.height, 1]} renderOrder={2}>
         <spriteMaterial map={tag.texture} transparent depthWrite={false} toneMapped={false} />
       </sprite>
       {blobTex && (

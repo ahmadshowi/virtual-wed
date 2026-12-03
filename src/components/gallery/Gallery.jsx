@@ -112,33 +112,41 @@ function CeilingFixtures() {
   )
 }
 
-/** Papan penyambut berkaki: kayu oak dan papan linen, seperti di depan gedung resepsi */
-const easelMats = {}
-function getEaselMats() {
-  if (!easelMats.wood) {
-    easelMats.wood = new THREE.MeshStandardMaterial({ color: '#7a5a3c', roughness: 0.55 })
-    easelMats.board = new THREE.MeshStandardMaterial({ color: '#f3ece0', roughness: 0.9 })
-    easelMats.box = new THREE.BoxGeometry(1, 1, 1)
+/** Papan kaca buram yang menggantung dari langit-langit, tepinya bercahaya */
+const glassMats = {}
+function getGlassMats() {
+  if (!glassMats.glass) {
+    glassMats.glass = new THREE.MeshStandardMaterial({ color: '#fffaf2', roughness: 0.15, transparent: true, opacity: 0.72, emissive: '#ffe9cc', emissiveIntensity: 0.35 })
+    glassMats.edge = new THREE.MeshBasicMaterial({ color: '#ffd9a6', toneMapped: false })
+    glassMats.wire = new THREE.MeshStandardMaterial({ color: '#2a2420', roughness: 0.5, metalness: 0.6 })
+    glassMats.box = new THREE.BoxGeometry(1, 1, 1)
   }
-  return easelMats
+  return glassMats
 }
 function Easel({ panel }) {
-  const m = getEaselMats()
+  const m = getGlassMats()
+  const top = 3.2
+  const cy = 1.45
+  const h = 1.05
   return (
     <group position={[panel.x, 0, panel.z]} rotation-y={panel.ry}>
-      {[-0.36, 0.36].map((x) => (
-        <mesh key={x} geometry={m.box} material={m.wood} position={[x, 0.86, 0.06]} rotation={[-0.1, 0, x > 0 ? 0.06 : -0.06]} scale={[0.04, 1.76, 0.04]} castShadow />
+      {[-0.4, 0.4].map((x) => (
+        <mesh key={x} geometry={m.box} material={m.wire} position={[x, (top + cy + h / 2) / 2, 0]} scale={[0.006, top - cy - h / 2, 0.006]} />
       ))}
-      <mesh geometry={m.box} material={m.wood} position={[0, 0.82, -0.22]} rotation-x={0.28} scale={[0.04, 1.66, 0.04]} castShadow />
-      <mesh geometry={m.box} material={m.wood} position={[0, 0.62, 0.11]} scale={[0.86, 0.05, 0.09]} castShadow />
-      <group position={[0, 1.33, 0.08]} rotation-x={-0.1}>
-        <mesh geometry={m.box} material={m.wood} scale={[0.92, 1.26, 0.035]} castShadow />
-        <mesh geometry={m.box} material={m.board} position-z={0.02} scale={[0.86, 1.2, 0.01]} />
-        <Text font={FONT_DISPLAY} fontSize={0.1} maxWidth={0.74} lineHeight={1.1} color="#33362a" anchorX="center" anchorY="bottom" textAlign="center" position={[0, 0.3, 0.03]}>
+      <mesh geometry={m.box} material={m.glass} position-y={cy} scale={[0.92, h, 0.02]} />
+      {[
+        [0, h / 2, 0.92, 0.012],
+        [0, -h / 2, 0.92, 0.012],
+        [-0.46, 0, 0.012, h],
+        [0.46, 0, 0.012, h],
+      ].map(([x, yy, w, hh], i) => (
+        <mesh key={i} geometry={m.box} material={m.edge} position={[x, cy + yy, 0]} scale={[w, hh, 0.024]} />
+      ))}
+      <group position={[0, cy, 0.014]}>
+        <Text font={FONT_DISPLAY} fontSize={0.095} maxWidth={0.78} lineHeight={1.1} color="#2b241c" anchorX="center" anchorY="bottom" textAlign="center" position-y={0.25}>
           {panel.title}
         </Text>
-        <mesh geometry={m.box} material={m.wood} position={[0, 0.24, 0.026]} scale={[0.16, 0.004, 0.001]} />
-        <Text font={FONT_BODY} fontSize={0.039} lineHeight={1.55} maxWidth={0.72} color="#4a4a38" anchorX="center" anchorY="top" textAlign="center" position={[0, 0.18, 0.03]}>
+        <Text font={FONT_BODY} fontSize={0.037} lineHeight={1.55} maxWidth={0.76} color="#3d342b" anchorX="center" anchorY="top" textAlign="center" position-y={0.17}>
           {panel.lines.join('\n')}
         </Text>
       </group>
