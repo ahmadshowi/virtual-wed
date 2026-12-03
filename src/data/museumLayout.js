@@ -116,16 +116,38 @@ export const weddingLayout = {
   cake: { x: 11.6, z: -8.6, size: 1.1 },
   // Lentera kuningan (Poly Haven) di tepi lorong dan karpet
   lanterns: [
-    ...[15.6, 18.4, 21.6, 25.6].flatMap((z) => [-1.74, 1.74].map((x) => [x, z])),
     ...[-7.9, -2, 1, 4, 7].flatMap((z) => [-1.15, 1.15].map((x) => [x, z])),
   ],
 }
+
+/**
+ * Lorong: kain tipis menjuntai dari plafon, bergantian kiri-kanan, sedikit menghadap tamu yang datang.
+ * Isinya foto (`photo` = id di photos.js, `line` = kutipan) atau tulisan (`kind`).
+ */
+const banner = (i, rest) => {
+  const side = i % 2 ? -1 : 1 // mulai dari kanan
+  return { id: `kain-${i}`, x: side * 1.5, z: 24.2 - i * 2.2, rotY: -side * 0.45, side, ...rest }
+}
+export const BANNER = { w: 1.1, h: 2.85, top: CORRIDOR.height - 0.08 }
+export const corridorBanners = [
+  { kind: 'welcome' },
+  { photo: 'pantai-senja', line: 'Dari sekian banyak hari, kamu yang paling ingin kuulang.' },
+  { kind: 'couple' },
+  { photo: 'gurun-jingga', line: 'Pelan-pelan, kita jadi rumah.' },
+  { kind: 'events' },
+  { photo: 'konstelasi', line: 'Dan cerita ini baru dimulai.' },
+].map((b, i) => banner(i, b))
 
 /** Setelah lorong: meja penerima tamu di kanan (+X), panggung band di kiri (-X) */
 export const entertainment = {
   desk: { x: 4.35, z: 8.4, w: 2.4, d: 0.72, h: 0.96 }, // w sepanjang Z, menghadap -X (ke karpet)
   board: { x: 5.83, z: 8.4, y: 2.8, w: 2.7, h: 2.1 }, // papan ucapan di sekat timur
   band: { x: -4.15, z: 8.4, w: 3.0, d: 4.0, h: 0.38 }, // w sepanjang X, menghadap +X
+  // Papan nama ruang di atas easel, di depan pintu galeri kiri & kanan
+  signs: [
+    { id: 'west', x: -4.7, z: 2.9, rotY: 0.55, arrow: '←', sub: 'Perjalanan kami, dalam foto' },
+    { id: 'east', x: 4.7, z: 2.9, rotY: -0.55, arrow: '→', sub: 'Hidangan & meja tamu' },
+  ],
 }
 
 /** Titik mulai. yaw 0 = menghadap utara (-Z) */

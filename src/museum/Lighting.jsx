@@ -3,7 +3,10 @@ import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { roomLights, ceilingAt } from '../data/museumLayout'
-import { photos } from '../data/photos'
+import { photos3d } from '../data/photos'
+
+// Lampu sorot hanya untuk foto berbingkai di dinding (kain lorong sudah bercahaya sendiri)
+const photos = photos3d.filter((p) => !p.banner)
 import { playerState } from '../lib/playerState'
 import { useStore } from '../store'
 import { getQuality } from '../lib/quality'

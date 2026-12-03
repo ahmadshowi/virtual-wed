@@ -23,9 +23,9 @@ export const exhibition = {
   /** Nama tiap ruangan (tampil di pojok kiri atas saat menjelajah) */
   rooms: {
     lorong: 'Lorong masuk',
-    west: 'Perjalanan Kita',
+    west: 'Memory Lane',
     hall: 'Pelaminan',
-    east: 'Resepsi',
+    east: 'Dine In',
   },
 
   /**
@@ -55,8 +55,8 @@ export const exhibition = {
   about: {
     title: 'Selamat datang',
     body:
-      'Sapa mempelai di pelaminan, lihat perjalanan kami di ruang kiri, ' +
-      'lalu berdansa dan berfoto di ruang resepsi sebelah kanan.',
+      'Sapa mempelai di pelaminan, lihat perjalanan kami di Memory Lane (kiri), ' +
+      'lalu bersantap dan berdansa di Dine In (kanan).',
   },
 }
 

@@ -20,6 +20,9 @@ export default function Entertainment() {
       <GuestDesk />
       <WishBoard />
       <BandStage />
+      {E.signs.map((sg) => (
+        <RoomSign key={sg.id} sign={sg} />
+      ))}
     </>
   )
 }
@@ -43,7 +46,13 @@ const _yaw = new THREE.Euler()
 /** Putar tulang sedikit di atas animasi yang sedang jalan (dipanggil sesudah mixer) */
 function nudge(bone, x, y, z) {
   if (!bone) return
+  const d = bone.userData
+  // Tulang yang tidak diatur animasi (mis. kepala saat duduk) masih memegang nilai frame lalu:
+  // kembalikan ke pose dasar dulu supaya putaran tidak menumpuk
+  if (d.nudged && bone.quaternion.equals(d.nudged)) bone.quaternion.copy(d.base)
+  else (d.base ??= new THREE.Quaternion()).copy(bone.quaternion)
   bone.quaternion.multiply(_q.setFromEuler(_e.set(x, y, z)))
+  ;(d.nudged ??= new THREE.Quaternion()).copy(bone.quaternion)
 }
 
 const _a = new THREE.Vector3()
@@ -613,6 +622,59 @@ function Drums({ mats }) {
       {cymbal('hihat', [-0.55, 0.88, 0.3], 0.18, 0)}
       {cymbal('crash', [-0.35, 1.25, 0.68], 0.23, 0.35)}
       {cymbal('ride', [0.6, 1.08, 0.62], 0.26, 0.3)}
+    </group>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Papan nama ruang (easel)                                            */
+/* ------------------------------------------------------------------ */
+
+const easelWood = new THREE.MeshStandardMaterial({ color: '#6b4a2f', roughness: 0.5 })
+const easelBrass = new THREE.MeshStandardMaterial({ color: '#b08d57', metalness: 0.85, roughness: 0.3 })
+const easelBoard = new THREE.MeshStandardMaterial({ color: '#f4efe6', roughness: 0.85 })
+
+function RoomSign({ sign }) {
+  const name = exhibition.rooms[sign.id]
+  return (
+    <group position={[sign.x, 0, sign.z]} rotation-y={sign.rotY}>
+      {/* kaki depan & belakang */}
+      {[-1, 1].map((k) => (
+        <mesh key={k} position={[k * 0.27, 0.86, 0.06]} rotation={[0.1, 0, k * -0.06]} material={easelWood} castShadow>
+          <boxGeometry args={[0.035, 1.74, 0.035]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.8, -0.2]} rotation-x={-0.25} material={easelWood}>
+        <boxGeometry args={[0.035, 1.62, 0.035]} />
+      </mesh>
+      <mesh position={[0, 0.66, 0.13]} material={easelWood}>
+        <boxGeometry args={[0.66, 0.035, 0.07]} />
+      </mesh>
+      {/* papan */}
+      <group position={[0, 1.2, 0.1]} rotation-x={-0.1}>
+        <mesh material={easelBrass} castShadow>
+          <boxGeometry args={[0.66, 0.86, 0.03]} />
+        </mesh>
+        <mesh position-z={0.017} material={easelBoard}>
+          <planeGeometry args={[0.62, 0.82]} />
+        </mesh>
+        <Text font={FONT_BODY} fontSize={0.026} letterSpacing={0.2} color="#8a7350" position={[0, 0.25, 0.02]} anchorX="center" anchorY="middle">
+          RUANG
+        </Text>
+        <Text font={FONT_DISPLAY} fontSize={0.1} maxWidth={0.56} textAlign="center" lineHeight={1.05} color="#3a3226" position={[0, 0.08, 0.02]} anchorX="center" anchorY="middle">
+          {name}
+        </Text>
+        <mesh position={[0, -0.06, 0.02]}>
+          <planeGeometry args={[0.14, 0.003]} />
+          <meshBasicMaterial color="#b08d57" />
+        </mesh>
+        <Text font={FONT_BODY} fontSize={0.026} maxWidth={0.52} textAlign="center" color="#6b5d4a" position={[0, -0.13, 0.02]} anchorX="center" anchorY="middle">
+          {sign.sub}
+        </Text>
+        <Text font={FONT_DISPLAY} fontSize={0.07} color="#8a7350" position={[0, -0.27, 0.02]} anchorX="center" anchorY="middle">
+          {sign.arrow}
+        </Text>
+      </group>
     </group>
   )
 }

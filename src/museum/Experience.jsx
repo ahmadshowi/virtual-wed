@@ -10,6 +10,7 @@ import Player from '../components/character/Player'
 import Wedding from './Wedding'
 import Entertainment from './Entertainment'
 import Drapes from './Drapes'
+import Banners from './Banners'
 import RemotePlayers from '../components/multiplayer/RemotePlayers'
 import Gallery from '../components/gallery/Gallery'
 import BoothCapture from './BoothCapture'
@@ -56,6 +57,7 @@ export default function Experience() {
           <Wedding />
           <Entertainment />
           <Drapes />
+          <Banners />
           <RemotePlayers />
           <Gallery />
         </Suspense>

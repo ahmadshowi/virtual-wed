@@ -35,6 +35,8 @@ export const FACING = {
   WEST: -Math.PI / 2, //  menghadap -X
 }
 
+import { corridorBanners } from './museumLayout.js'
+
 const Y = 1.7 // tinggi pusat foto (sedikit di atas mata)
 const p = (file) => ({ src: `/photos/${file}`, thumb: `/photos/thumbs/${file}` })
 
@@ -199,3 +201,11 @@ export const photos = [
     info: { Tanggal: '—', Tempat: '—' },
   },
 ]
+
+// Foto lorong dicetak di kain gantung: posisi & arah mengikuti kainnya (untuk tombol "Lihat foto")
+for (const b of corridorBanners) {
+  const p = b.photo && photos.find((x) => x.id === b.photo)
+  if (p) Object.assign(p, { banner: true, position: [b.x, 1.6, b.z], rotationY: b.rotY })
+}
+/** Foto yang tampil di ruang 3D: dinding + kain lorong. Foto lorong lain tidak dipajang (lorong dibuat lega) */
+export const photos3d = photos.filter((p) => p.banner || p.position[2] <= 12)

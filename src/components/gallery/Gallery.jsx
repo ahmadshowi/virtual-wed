@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useTexture } from '@react-three/drei'
-import { photos } from '../../data/photos'
+import { photos3d as allPhotos } from '../../data/photos'
 import { ceilingAt } from '../../data/museumLayout'
 import PhotoFrame from './PhotoFrame'
 
 // Thumbnail mulai diunduh sejak halaman dibuka (bersamaan dengan model), sehingga
 // foto di dinding sudah siap saat intro / tiket selesai
-useTexture.preload(photos.map((p) => p.thumb || p.src))
+useTexture.preload(allPhotos.map((p) => p.thumb || p.src))
+// Foto di lorong dicetak di kain gantung (museum/Banners.jsx), bukan bingkai
+const photos = allPhotos.filter((p) => !p.banner)
 
 /**
  * Seluruh galeri: bingkai foto (dari data/photos.js), armatur lampu sorot di plafon

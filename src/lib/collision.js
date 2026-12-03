@@ -1,4 +1,4 @@
-import { walls, benches, planters, weddingLayout, entertainment, WALL_HEIGHT } from '../data/museumLayout.js'
+import { walls, benches, planters, weddingLayout, entertainment, corridorBanners, WALL_HEIGHT } from '../data/museumLayout.js'
 
 /**
  * Collision ringan tanpa physics engine:
@@ -27,7 +27,10 @@ export function buildColliders() {
   for (const t of tables) list.push({ ...boxFromCenter(t.x, t.z, tableRadius * 1.8, tableRadius * 1.8, 0.8), kind: 'furniture' })
   list.push({ ...boxFromCenter(cake.x, cake.z, cake.size, cake.size, 1.6), kind: 'furniture' })
   // Meja penerima tamu + ruang di belakangnya (tempat penerima tamu berdiri) sampai dinding
+  // Kain lorong: kotak tipis sepanjang kain yang miring
+  for (const b of corridorBanners) list.push({ ...boxFromCenter(b.x, b.z, 0.98, 0.42, 3), kind: 'furniture' })
   const { desk, band } = entertainment
+  for (const s of entertainment.signs) list.push({ ...boxFromCenter(s.x, s.z, 0.75, 0.75, 1.8), kind: 'furniture' })
   const back = 5.85
   list.push({ ...boxFromCenter((desk.x - desk.d / 2 + back) / 2, desk.z, back - (desk.x - desk.d / 2), desk.w + 0.2, desk.h), kind: 'furniture' })
   list.push({ ...boxFromCenter(band.x, band.z, band.w, band.d, 1.2), kind: 'furniture' })
